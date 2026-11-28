@@ -5,7 +5,7 @@ import {emptySettings,departmentBatches} from '../public/routing.mjs';
 import {dailyBatches,dailyDraft,editDailyRecipient} from '../public/daily-drafts.mjs';
 import {scheduledFor,deliveryDetails,centralDate} from '../public/delivery-time.mjs';
 import {schedulePreview} from '../public/schedule-preview.mjs';
-import {createMailer,TEST_RECIPIENT} from '../server/mailer.mjs';
+import {createMailer,TEST_RECIPIENTS} from '../server/mailer.mjs';
 
 const origin='https://schedule.example.com';
 const clock=Date.parse('2026-10-29T22:00:00Z');
@@ -109,7 +109,7 @@ test('test summaries support the same department on multiple days but never sche
   const {drafts}=fixture(),f=setup(clock,'test-summary');
   const response=await f.handler(f.request({drafts}));
   assert.equal(response.status,200);assert.equal(f.sent.length,1);
-  assert.deepEqual(f.sent[0].message.to,[TEST_RECIPIENT]);
+  assert.deepEqual(f.sent[0].message.to,TEST_RECIPIENTS);
   assert.equal(f.sent[0].message.scheduled_at,undefined);
   assert.match(f.sent[0].message.text,/Friday Cafe/);assert.match(f.sent[0].message.text,/Sunday Cafe/);
   const duplicate=setup(clock,'test-summary');

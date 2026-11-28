@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createMailer, TEST_RECIPIENT} from '../server/mailer.mjs';
+import {createMailer} from '../server/mailer.mjs';
 
 const origin = 'https://schedule.example.com';
 const env = {RESEND_API_KEY:'re_test_only_not_a_real_key', MAIL_FROM:'Wardrobe Scheduling <no-reply@schedules.example.com>',
@@ -70,11 +70,11 @@ test('signed-in operators can send to newly added To and CC addresses regardless
 test('Marissa can receive a department email in To or CC', async () => {
   for(const field of ['to','cc']) {
     const {handler,sent}=setup(),body=draft();
-    body[field]=[TEST_RECIPIENT.toUpperCase()];
+    body[field]=['MARISSA.KIDD@SIXFLAGS.COM'];
     const response=await handler(request(body));
     assert.equal(response.status,200);
     assert.equal(sent.length,1);
-    assert.deepEqual(sent[0].body[field],[TEST_RECIPIENT]);
+    assert.deepEqual(sent[0].body[field],['marissa.kidd@sixflags.com']);
     assert.deepEqual(sent[0].body[field==='to'?'cc':'to'],field==='to'?['copy@example.com']:['manager@example.com']);
   }
 });

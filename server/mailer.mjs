@@ -5,7 +5,7 @@ import {deliveryDetails} from '../public/delivery-time.mjs';
 import {createHistoryReader,HistoryReadError} from './resend-history-client.mjs';
 
 const MAX_BYTES = 512 * 1024;
-export const TEST_RECIPIENT = 'marissa.kidd@sixflags.com';
+export const TEST_RECIPIENTS = ['marissa.kidd@sixflags.com', 'victor.pena@sixflags.com'];
 export const json = (status, body) => new Response(JSON.stringify(body), {
   status, headers: {'Content-Type':'application/json', 'Cache-Control':'no-store', 'X-Content-Type-Options':'nosniff'}
 });
@@ -102,7 +102,7 @@ function summaryFor(body, settings) {
   const dates = [...new Set(rows.map(r => r.date))].sort();
   const skipped = GROUPS.filter(g => !planned.some(p=>p.group.id===g.id)).map(g => g.label);
   const subject = `[TEST ONLY] Schedule Mailer — ${planned.length} department email${planned.length === 1 ? '' : 's'} / ${rows.length} shift${rows.length === 1 ? '' : 's'}`;
-  const intro = `This test sends one summary only to ${TEST_RECIPIENT}, with no CC, BCC, or attachments. No department emails are sent or scheduled by this test.`;
+  const intro = `This test sends one summary only to ${TEST_RECIPIENTS.join(' and ')}, with no CC, BCC, or attachments. No department emails are sent or scheduled by this test.`;
   const overview = `The plan contains ${planned.length} separate department emails covering ${rows.length} shifts. Each live email goes to the reviewed To and CC addresses and contains only that department's schedule. Live sending uses one Send all confirmation; each department and date still receives a separate email.`;
   const sections = planned.map(({draft, message, group}) => {
     const action = 'Live send would submit one email to the To and CC addresses below.';
@@ -115,7 +115,7 @@ function summaryFor(body, settings) {
   });
   const dateText = 'Selected dates: '+dates.map(d => dateLabel(d)).join('; ');
   const skippedText = skipped.length ? 'No email planned (no selected shifts): '+skipped.join('; ')+'.' : 'All configured department groups have selected shifts.';
-  return {from:settings.from, to:[TEST_RECIPIENT], subject,
+  return {from:settings.from, to:[...TEST_RECIPIENTS], subject,
     html:`<div style="font-family:Arial,sans-serif;color:#162b43;font-size:14px;line-height:1.5"><h1 style="font-size:24px">TEST ONLY — Schedule delivery summary</h1><p><strong>${esc(intro)}</strong></p><p>${esc(overview)}</p><p>${esc(dateText)}</p><p>${esc(skippedText)}</p>${sections.map(s => s.html).join('')}<p>${esc(FOOTER)}</p></div>`,
     text:['TEST ONLY — Schedule delivery summary',intro,overview,dateText,skippedText,...sections.map(s => s.text),FOOTER].join('\n\n')};
 }
@@ -139,7 +139,7 @@ export function createMailer({env = process.env, fetchImpl = fetch, mode = 'depa
       const body = await readBody(request);
       const message = mode === 'department' ? messageFor(body, settings) : summaryFor(body, settings);
       if(mode === 'test-summary-preview') return json(200, {subject:message.subject, to:message.to, html:message.html});
-      if(mode === 'test-summary' && body.reviewed !== true) throw new MailError(400, 'Review the test summary before sending it to Marissa.');
+      if(mode === 'test-summary' && body.reviewed !== true) throw new MailError(400, 'Review the test summary before sending it to Marissa and Victor.');
       if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(body.attemptAt || '') || !Number.isFinite(Date.parse(body.attemptAt))) throw new MailError(400, 'The sending time is invalid. Review the email again.');
       // Retrying this exact review remains safe inside Resend's 24-hour key window.
       const age = now() - Date.parse(body.attemptAt);

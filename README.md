@@ -19,13 +19,13 @@ A new upload or changed draft does **not** update or cancel queued emails. Manag
 
 Direct sending requires the private Netlify settings in [SETUP.md](SETUP.md). No Microsoft or Gmail mailbox connection is required. Scheduled delivery uses [Resend's scheduling API](https://resend.com/docs/dashboard/emails/schedule-email).
 
-## Send one test summary to Marissa
+## Send one test summary to Marissa and Victor
 
-Load the schedule and recipient settings, choose dates, review the schedule and any source warnings, and enter the existing private sending code. Leave BCC off. Select **Review test summary for Marissa**, inspect the complete summary, then **Send test to Marissa**.
+Load the schedule and recipient settings, choose dates, review the schedule and any source warnings, and enter the existing private sending code. Leave BCC off. Select **Review test summary for Marissa and Victor**, inspect the complete summary, then **Send test to Marissa and Victor**.
 
-This sends exactly one message to **marissa.kidd@sixflags.com**, using the configured Resend sender (for this project, `victor.pena@wardrobe.team`). The test has no CC, BCC, or attachments. It contains every mapped department with shifts on the selected dates, the intended From/To/CC and subject, and the exact live email bodies including the automated footer. The current department uses its edited subject; other departments use the same default subjects that selecting them would generate. All use the current message and signature. Empty departments are listed as skipped. Missing mappings or incomplete contact lists must be fixed before preparing the test.
+This sends exactly one message to **marissa.kidd@sixflags.com** and **victor.pena@sixflags.com**, using the configured Resend sender (for this project, `victor.pena@wardrobe.team`). The test has no CC, BCC, or attachments. It contains every mapped department with shifts on the selected dates, the intended From/To/CC and subject, and the exact live email bodies including the automated footer. The current department uses its edited subject; other departments use the same default subjects that selecting them would generate. All use the current message and signature. Empty departments are listed as skipped. Missing mappings or incomplete contact lists must be fixed before preparing the test.
 
-Signed-in operators can add any valid To or CC address to a department email. There is no recipient allowlist or separate approval step. The preview validates recipient formatting and displays the exact routing and message; Send all requires one confirmation covering all pending daily emails. Test summaries always go only to Marissa's fixed work address.
+Signed-in operators can add any valid To or CC address to a department email. There is no recipient allowlist or separate approval step. The preview validates recipient formatting and displays the exact routing and message; Send all requires one confirmation covering all pending daily emails. Test summaries always go only to Marissa and Victor's fixed work addresses.
 
 Preparing the summary does not send email. Confirming it sends only the summary, never department emails, and does not mark or schedule any live email. Summary retries use their own idempotency references, separate from live sends. A repeated accepted summary is blocked in the current tab; refreshing still clears the app's in-memory history. Check your work inbox and Resend for delivery status.
 
@@ -35,7 +35,7 @@ History distinguishes submission, scheduled delivery, sending, delivery, and fai
 
 The original file is read locally. Working schedules, contact settings, and the private sending code stay in memory until the tab is reset; they are not written to browser storage. Confirming a scheduled or immediate send transmits that department/date's message, selected schedule rows, and recipients to a Netlify function and then Resend. Resend stores scheduled messages until the requested send time, independently of the browser. The function does not write message content or credentials to application logs or a database. Authenticated history retains delivery metadata, including recipients, and message fingerprints in Netlify Blobs. Resend and recipient mail systems may retain message content and delivery records under their settings.
 
-Reviewing a test summary transmits all included drafts to a private Netlify function for validation and rendering. Confirming it sends their combined contents through Resend only to Marissa's work address. These routes use the same private code, origin checks, size limits, and production-only configuration as live delivery.
+Reviewing a test summary transmits all included drafts to a private Netlify function for validation and rendering. Confirming it sends their combined contents through Resend only to Marissa and Victor's work addresses. These routes use the same private code, origin checks, size limits, and production-only configuration as live delivery.
 
 Default department recipients and credentials are configured privately in Netlify, outside the public code. Operators can edit recipients in each department email after signing in. Keep downloaded recipient settings private and separate from the deployment and GitHub. Copies you intentionally download, copy, or email remain wherever you place them. The app does not infer ages.
 
