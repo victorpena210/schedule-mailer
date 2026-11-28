@@ -5,9 +5,9 @@ export function mountTestSummary({getPlan, canSend, isBlocked = () => false, onB
   const attempts = new Map(), snapshot = plan => JSON.stringify(plan);
   function update() {
     $('review-test-summary').disabled = !enabled || busy || isBlocked() || !canSend() || !getPlan() || !$('sending-code').value.trim();
-    $('review-test-summary').textContent = busy ? 'Preparing test summary…' : 'Review test summary for Victor';
+    $('review-test-summary').textContent = busy ? 'Preparing test summary…' : 'Review test summary for Marissa';
     const plan = getPlan(), attempt = plan && attempts.get(snapshot(plan));
-    if(!busy) $('test-summary-status').textContent = attempt?.id ? `One test summary accepted for victor.pena@sixflags.com. No department emails were sent by this test. Reference: ${attempt.id}.` : attempt?.error || '';
+    if(!busy) $('test-summary-status').textContent = attempt?.id ? `One test summary accepted for marissa.kidd@sixflags.com. No department emails were sent by this test. Reference: ${attempt.id}.` : attempt?.error || '';
     if(pending && (snapshot(plan) !== pending.snapshot || !canSend() || isBlocked())) {
       pending = null;
       if(!busy && $('test-summary-review').open) $('test-summary-review').close();
@@ -56,7 +56,7 @@ export function mountTestSummary({getPlan, canSend, isBlocked = () => false, onB
       const data = await request('test-summary', {...selected.plan, reviewed:true, attemptAt:attempt.attemptAt});
       if(data.status !== 'accepted' || !data.id) throw new Error('The result is unknown. Retry unchanged or check Resend.');
       attempt.id = data.id; attempt.error = '';
-      if(currentRevision === revision) notify('One test summary accepted for Victor. No department emails sent by this test.');
+      if(currentRevision === revision) notify('One test summary accepted for Marissa. No department emails sent by this test.');
     } catch(e) {
       attempt.error = ['TimeoutError','TypeError'].includes(e.name) ? 'Delivery is unknown. Retry this unchanged summary or check Resend before starting another test.' : e.message;
       if(currentRevision === revision) notify(attempt.error, true);

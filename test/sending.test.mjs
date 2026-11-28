@@ -67,7 +67,7 @@ test('signed-in operators can send to newly added To and CC addresses regardless
     }
   }
 });
-test('Victor can receive a department email in To or CC', async () => {
+test('Marissa can receive a department email in To or CC', async () => {
   for(const field of ['to','cc']) {
     const {handler,sent}=setup(),body=draft();
     body[field]=[TEST_RECIPIENT.toUpperCase()];

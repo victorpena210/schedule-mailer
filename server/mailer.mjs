@@ -5,7 +5,7 @@ import {deliveryDetails} from '../public/delivery-time.mjs';
 import {createHistoryReader,HistoryReadError} from './resend-history-client.mjs';
 
 const MAX_BYTES = 512 * 1024;
-export const TEST_RECIPIENT = 'victor.pena@sixflags.com';
+export const TEST_RECIPIENT = 'marissa.kidd@sixflags.com';
 export const json = (status, body) => new Response(JSON.stringify(body), {
   status, headers: {'Content-Type':'application/json', 'Cache-Control':'no-store', 'X-Content-Type-Options':'nosniff'}
 });
@@ -139,7 +139,7 @@ export function createMailer({env = process.env, fetchImpl = fetch, mode = 'depa
       const body = await readBody(request);
       const message = mode === 'department' ? messageFor(body, settings) : summaryFor(body, settings);
       if(mode === 'test-summary-preview') return json(200, {subject:message.subject, to:message.to, html:message.html});
-      if(mode === 'test-summary' && body.reviewed !== true) throw new MailError(400, 'Review the test summary before sending it to Victor.');
+      if(mode === 'test-summary' && body.reviewed !== true) throw new MailError(400, 'Review the test summary before sending it to Marissa.');
       if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(body.attemptAt || '') || !Number.isFinite(Date.parse(body.attemptAt))) throw new MailError(400, 'The sending time is invalid. Review the email again.');
       // Retrying this exact review remains safe inside Resend's 24-hour key window.
       const age = now() - Date.parse(body.attemptAt);

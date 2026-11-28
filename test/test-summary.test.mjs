@@ -25,7 +25,7 @@ test('summary sends one fixed-address message containing the exact live email bo
   assert.equal((await summary.handler(request(body))).status,200);
   assert.equal(summary.sent.length,1);
   const {message}=summary.sent[0];
-  assert.deepEqual(message.to,[TEST_RECIPIENT]);assert.equal(message.from,env.MAIL_FROM);
+  assert.deepEqual(message.to,['marissa.kidd@sixflags.com']);assert.equal(message.from,env.MAIL_FROM);
   for(const key of ['cc','bcc','attachments','reply_to'])assert.equal(message[key],undefined);
   assert.match(message.subject,/^\[TEST ONLY\].*2 department emails \/ 2 shifts$/);
   assert.match(message.html,/No department emails are sent or scheduled/);
@@ -48,7 +48,7 @@ test('preview renders the same complete summary without contacting the email pro
   assert.equal(data.html,summary.sent[0].message.html);assert.equal(data.subject,summary.sent[0].message.subject);
   assert.deepEqual(data.to,[TEST_RECIPIENT]);
 });
-test('legacy allowlists do not block department recipients and test summaries still go only to Victor',async()=>{
+test('legacy allowlists do not block department recipients and test summaries still go only to Marissa',async()=>{
   const overrides={MAILER_ALLOWED_RECIPIENTS:TEST_RECIPIENT},summary=fixture('test-summary',overrides),body=plan();
   assert.equal((await summary.handler(request(body))).status,200);
   assert.doesNotMatch(summary.sent[0].message.text,/blocked|approval check|not approved/i);
@@ -59,14 +59,14 @@ test('legacy allowlists do not block department recipients and test summaries st
   assert.equal(live.sent.length,1);
   assert.deepEqual(live.sent[0].message.to,body.drafts[0].to);
 });
-test('summary preview agrees that Victor can receive a normal department email',async()=>{
+test('summary preview agrees that Marissa can receive a normal department email',async()=>{
   const preview=fixture('test-summary-preview'),body=plan();
   body.drafts=[{...body.drafts[0],to:[TEST_RECIPIENT],cc:[]}];
   const response=await preview.handler(request(body));
   assert.equal(response.status,200);
   const previewHtml=(await response.json()).html;
   assert.match(previewHtml,/Live send would submit one email to the To and CC addresses below/);
-  assert.match(previewHtml,/victor\.pena@sixflags\.com/);
+  assert.match(previewHtml,/marissa\.kidd@sixflags\.com/);
   assert.equal(preview.sent.length,0);
 });
 test('summary mode requires authentication, origin and review; preview deployments cannot send',async()=>{

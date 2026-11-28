@@ -32,7 +32,7 @@ Changing `MAIL_FROM` changes the displayed sender name and address. The address 
 5. Deploy the code and redeploy after environment-variable changes. Direct sending stays disabled until all three variables are valid. Preview branches are disabled even if they accidentally receive production variables. The development context is supported for local testing.
 6. Check the Netlify deploy log for the function and its rate-limit rule (60 requests per IP/domain per minute on `/api/send-department`). Netlify rate limiting supplements the private code and the combined Send all confirmation.
 
-The test-summary feature adds `/api/test-summary-preview` (10 requests per IP/domain per minute) and `/api/test-summary` (5 per minute). They use the same three production environment variables and existing private sending code. No Microsoft mailbox connection or additional secret is required. The test destination is fixed on the server to `victor.pena@sixflags.com`, regardless of the recipients in the department drafts. Test requests cannot supply another To/CC/BCC destination, sender, raw email body, or attachments.
+The test-summary feature adds `/api/test-summary-preview` (10 requests per IP/domain per minute) and `/api/test-summary` (5 per minute). They use the same three production environment variables and existing private sending code. No Microsoft mailbox connection or additional secret is required. The test destination is fixed on the server to `marissa.kidd@sixflags.com`, regardless of the recipients in the department drafts. Test requests cannot supply another To/CC/BCC destination, sender, raw email body, or attachments.
 
 ## Validate before department use
 
@@ -44,7 +44,7 @@ The test-summary feature adds `/api/test-summary-preview` (10 requests per IP/do
 6. Verify the card reports **Scheduled** with its timestamp and reference. Check Resend for the queued email and eventual delivery or bounce status. Provider acceptance does not prove inbox delivery.
 7. Check the late-upload path: when the previous evening has passed, current/future schedule dates show **Immediately after confirmation** in the status panel and require that explicit confirmation. Past schedule dates and send times more than 30 days away are rejected before contacting the provider.
 
-The existing test-summary routes can preview multiple dates for the same department and send one summary only to Victor. They never queue or send the department drafts. Each department/date pair must be unique and each draft must contain one date. The summary supports up to 93 daily drafts within the existing 512 KiB request limit.
+The existing test-summary routes can preview multiple dates for the same department and send one summary only to Marissa. They never queue or send the department drafts. Each department/date pair must be unique and each draft must contain one date. The summary supports up to 93 daily drafts within the existing 512 KiB request limit.
 
 ## Scheduled delivery
 
