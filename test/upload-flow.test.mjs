@@ -46,6 +46,7 @@ test('replace an accepted weekend without signing out, even while history is loa
       if(url==='/api/email-history')return new Promise(resolve=>{finishHistory=()=>resolve(Response.json({records:[],hasMore:false,checkedAt:'2026-11-07T15:00:00Z'}));});
       if(url==='/api/test-summary'){summaries.push(JSON.parse(options.body));return Response.json({status:'accepted',id:'summary-'+summaries.length});}
       assert.equal(url,'/api/send-department');
+      assert.ok(summaries.at(-1)?.drafts.some(d=>d.scheduleDate===JSON.parse(options.body).scheduleDate),'The summary must start before the first department submission');
       const draft=JSON.parse(options.body);submitted.push(draft);
       return Response.json({status:'accepted',id:`test-${submitted.length}`});
     };

@@ -38,15 +38,25 @@ export function mountSending({getDraft, getDrafts, sendSummary, canSend, notify,
       const timing=deliveryDetails(draft,now());
       return `<section class="send-review-item"><h3>${esc(draft.label)}</h3><dl><dt>Schedule date</dt><dd>${esc(dateLabel(draft.scheduleDate||draft.rows[0].date))}</dd><dt>Send time</dt><dd>${esc(timing.label)}</dd><dt>To</dt><dd>${draft.to.map(esc).join('; ')}</dd><dt>CC</dt><dd>${draft.cc.map(esc).join('; ')||'None'}</dd><dt>Subject</dt><dd>${esc(draft.subject)}</dd></dl>${timing.notice?`<p class="validation-box warn">${esc(timing.notice)}</p>`:''}</section>`;
     }).join('');
-    if(sendSummary)$('send-summary').innerHTML+='<p>After the department emails are accepted, Marissa and Victor receive one test summary for the selected schedule.</p>';
+    if(sendSummary)$('send-summary').innerHTML+='<p>Confirming immediately sends the selected schedule summary to Marissa and Victor.</p>';
     const warnings=getWarnings();
     if(warnings.length)$('send-summary').innerHTML+=`<div class="validation-box warn"><strong>Check these source warnings</strong><ul>${warnings.map(w=>`<li>${esc(w)}</li>`).join('')}</ul></div>`;
     $('confirm-send').disabled=false;$('cancel-send').disabled=false;$('send-review').showModal();
   }
+  async function startSummary() {
+    if(!sendSummary)return '';
+    try {
+      await sendSummary({drafts:drafts().map(draft=>status(draft).draft||draft)});
+      return 'Test summary accepted for Marissa and Victor.';
+    } catch(error) {
+      return 'Test summary could not be confirmed. Use the test email panel to retry. '+error.message;
+    }
+  }
   async function send() {
     if(!allowed()||!pending||snapshot(drafts())!==pending.snapshot)return;
-    const selected=pending,requestRevision=revision;let submitted=0,duplicates=0,failure='',warning='',summaryStatus='';
+    const selected=pending,requestRevision=revision;let submitted=0,duplicates=0,failure='',warning='';
     busy=true;$('confirm-send').disabled=true;$('cancel-send').disabled=true;update();onBusyChange();
+    const summaryRequest=startSummary();
     try {
       for(let index=0;index<selected.items.length;index++) {
         const item=selected.items[index];
@@ -73,20 +83,13 @@ export function mountSending({getDraft, getDrafts, sendSummary, canSend, notify,
           failure=attempt.error;break;
         }
       }
-      if(sendSummary && !failure && submitted) {
-        $('bulk-send-status').textContent='Sending the test summary to Marissa and Victor…';
-        try {
-          await sendSummary({drafts:drafts().map(draft=>status(draft).draft||draft)});
-          summaryStatus = ' Test summary accepted for Marissa and Victor.';
-        } catch(error) {
-          warning = [warning, 'Department emails were accepted. The test summary could not be confirmed. Use the test email panel to retry.', error.message].filter(Boolean).join(' ');
-        }
-      }
     }finally{
+      const summaryStatus=await summaryRequest;
       busy=false;pending=null;$('send-review').close();update();onBusyChange();
-      const summary=`${submitted} email${submitted===1?'':'s'} accepted${duplicates?`; ${duplicates} duplicate${duplicates===1?'':'s'} skipped`:''}.${summaryStatus}`;
-      $('bulk-send-status').textContent=failure?`${summary} ${failure} Any remaining emails were not submitted.`:warning||`${summary} View History for status and send times.`;
-      if(requestRevision===revision)notify(failure?`${summary} ${failure}`:warning||summary,Boolean(failure||warning));
+      const summary=`${submitted} email${submitted===1?'':'s'} accepted${duplicates?`; ${duplicates} duplicate${duplicates===1?'':'s'} skipped`:''}.`;
+      const result=[summary,summaryStatus,failure,warning].filter(Boolean).join(' ');
+      $('bulk-send-status').textContent=result+(failure?' Any remaining emails were not submitted.':' View History for status and send times.');
+      if(requestRevision===revision)notify(result,Boolean(failure||warning||summaryStatus.startsWith('Test summary could not')));
       onComplete();
     }
   }
