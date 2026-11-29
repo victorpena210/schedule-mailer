@@ -25,7 +25,7 @@ function testPlan(){const {batches,held}=plan(),included=batches.filter(b=>b.row
 let testSummary,history;
 function allDrafts(){return plan().batches.filter(b=>b.rows.length).map(draftForBatch);}
 function allReady(){const current=plan();return Boolean(result&&!result.errors.length&&!current.held.length&&current.batches.filter(b=>b.rows.length).every(b=>sending.status(draftForBatch(b)).id||b.ready));}
-const sending=mountSending({getDrafts:allDrafts,canSend:allReady,notify:toast,getWarnings:()=>result?.warnings||[],
+const sending=mountSending({getDrafts:allDrafts,sendSummary:plan=>testSummary.submit(plan,{automatic:true}),canSend:allReady,notify:toast,getWarnings:()=>result?.warnings||[],
   isBlocked:()=>Boolean(testSummary?.busy||history?.busy),isEditingBlocked:()=>Boolean(testSummary?.busy),onBusyChange:()=>render(),onSettingsChange:()=>render(),onComplete:()=>history?.refresh()});
 history=mountHistory({isBlocked:()=>sending.busy||Boolean(testSummary?.busy),onBusyChange:()=>render(),onRecords:records=>sending.restoreHistory(records).catch(()=>{})});
 testSummary=mountTestSummary({getPlan:testPlan,canSend:()=>Boolean(result&&!result.errors.length),getWarnings:()=>result?.warnings||[],

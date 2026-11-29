@@ -26,7 +26,7 @@ test('replace an accepted weekend without signing out, even while history is loa
   const originalNow=Date.now;
   const elements=new Map(),el=id=>{if(!elements.has(id))elements.set(id,new Element());return elements.get(id);};
   const settings=emptySettings();for(const group of settings.groups)group.contacts=[{name:'Test Manager',email:'manager@example.com'}];
-  const submitted=[];let finishHistory;
+  const submitted=[],summaries=[];let finishHistory;
   let files=[csvFile([7,8]),csvFile([14,15])];
   if(process.env.SCHEDULE_MAILER_UPLOAD_DIR){
     const dir=process.env.SCHEDULE_MAILER_UPLOAD_DIR;
@@ -44,6 +44,7 @@ test('replace an accepted weekend without signing out, even while history is loa
       if(options.method!=='POST')return Response.json({enabled:true,from:'Wardrobe <sender@example.com>'});
       if(url==='/api/private-contacts')return Response.json({settings});
       if(url==='/api/email-history')return new Promise(resolve=>{finishHistory=()=>resolve(Response.json({records:[],hasMore:false,checkedAt:'2026-11-07T15:00:00Z'}));});
+      if(url==='/api/test-summary'){summaries.push(JSON.parse(options.body));return Response.json({status:'accepted',id:'summary-'+summaries.length});}
       assert.equal(url,'/api/send-department');
       const draft=JSON.parse(options.body);submitted.push(draft);
       return Response.json({status:'accepted',id:`test-${submitted.length}`});
@@ -60,6 +61,8 @@ test('replace an accepted weekend without signing out, even while history is loa
     el('send-all').click();el('confirm-send').click();
     await until(()=>el('bulk-send-status').textContent.includes('accepted'));
     assert.deepEqual([...new Set(submitted.map(d=>d.scheduleDate))].sort(),['2026-11-07','2026-11-08']);
+    assert.equal(summaries.length,1);
+    assert.deepEqual(summaries[0].drafts.map(d=>d.scheduleDate),submitted.map(d=>d.scheduleDate));
     assert.equal(el('upload-another').disabled,false,'Post-send history must not lock replacement');
     el('upload-another').click();assert.equal(el('file').clicks,1);
     await upload(files[1]);

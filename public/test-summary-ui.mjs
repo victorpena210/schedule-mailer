@@ -45,19 +45,24 @@ export function mountTestSummary({getPlan, canSend, isBlocked = () => false, onB
     } catch(e) {if(currentRevision === revision) notify(e.message, true);}
     finally {busy = false; onBusyChange(); update();}
   }
+  async function submit(plan, {automatic=false}={}) {
+    const key = snapshot(plan);
+    let attempt = attempts.get(key);
+    if(attempt?.id && (!automatic || attempt.automatic)) return;
+    if(!attempt || attempt.id) {attempt = {automatic, attemptAt:new Date().toISOString()}; attempts.set(key, attempt);}
+    const data = await request('test-summary', {...plan, reviewed:true, attemptAt:attempt.attemptAt});
+    if(data.status !== 'accepted' || !data.id) throw new Error('The result is unknown. Retry unchanged or check Resend.');
+    attempt.id = data.id; attempt.error = '';
+  }
   async function send() {
     if(busy || isBlocked() || !pending || !canSend() || snapshot(getPlan()) !== pending.snapshot) return;
     const selected = pending, currentRevision = revision;
-    let attempt = attempts.get(selected.snapshot);
-    if(attempt?.id) return;
-    if(!attempt) {attempt = {attemptAt:new Date().toISOString()}; attempts.set(selected.snapshot, attempt);}
     busy = true; $('confirm-test-summary').disabled = true; $('cancel-test-summary').disabled = true; onBusyChange(); update();
     try {
-      const data = await request('test-summary', {...selected.plan, reviewed:true, attemptAt:attempt.attemptAt});
-      if(data.status !== 'accepted' || !data.id) throw new Error('The result is unknown. Retry unchanged or check Resend.');
-      attempt.id = data.id; attempt.error = '';
+      await submit(selected.plan);
       if(currentRevision === revision) notify('One test summary accepted for Marissa and Victor. No department emails sent by this test.');
     } catch(e) {
+      const attempt = attempts.get(selected.snapshot);
       attempt.error = ['TimeoutError','TypeError'].includes(e.name) ? 'Delivery is unknown. Retry this unchanged summary or check Resend before starting another test.' : e.message;
       if(currentRevision === revision) notify(attempt.error, true);
     } finally {busy = false; pending = null; $('test-summary-review').close(); onBusyChange(); update();}
@@ -70,5 +75,5 @@ export function mountTestSummary({getPlan, canSend, isBlocked = () => false, onB
   window.addEventListener('beforeunload', event => {if(busy) {event.preventDefault(); event.returnValue = '';}});
   fetch('/api/test-summary-preview', {cache:'no-store', signal:AbortSignal.timeout(10_000)})
     .then(r => r.ok ? r.json() : null).then(data => {enabled = Boolean(data?.enabled); update();}).catch(() => update());
-  return {update, reset, get busy() {return busy;}};
+  return {update, reset, submit, get busy() {return busy;}};
 }
